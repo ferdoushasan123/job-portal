@@ -1,0 +1,89 @@
+CREATE DATABASE job_portal;
+USE job_portal;
+
+-- ================= USERS TABLE =================
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    email VARCHAR(100) UNIQUE,
+    password VARCHAR(255),
+    role ENUM('admin','employer','jobseeker') NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ================= JOBS TABLE =================
+CREATE TABLE jobs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255),
+    description TEXT,
+    location VARCHAR(100),
+    salary VARCHAR(50),
+    employer_id INT,
+    status ENUM('pending','approved','rejected') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    FOREIGN KEY (employer_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- ================= APPLICATIONS TABLE =================
+CREATE TABLE applications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    job_id INT,
+    cv VARCHAR(255),
+    status ENUM('pending','accepted','rejected') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE
+);
+
+-- ================= SAMPLE ADMIN =================
+INSERT INTO users (name, email, password, role)
+VALUES (
+    'Admin',
+    'admin@gmail.com',
+    '$2y$10$e0NRvZkz0q0rW7nFqV0b6u8FJ8W7YpHkXj7XvK6x9XkP3VQ9QW8X2',
+    'admin'
+);
+
+-- password: 123456
+
+-- ================= SAMPLE EMPLOYER =================
+INSERT INTO users (name, email, password, role)
+VALUES (
+    'Company HR',
+    'hr@gmail.com',
+    '$2y$10$e0NRvZkz0q0rW7nFqV0b6u8FJ8W7YpHkXj7XvK6x9XkP3VQ9QW8X2',
+    'employer'
+);
+
+-- ================= SAMPLE JOBSEEKER =================
+INSERT INTO users (name, email, password, role)
+VALUES (
+    'Job Seeker',
+    'user@gmail.com',
+    '$2y$10$e0NRvZkz0q0rW7nFqV0b6u8FJ8W7YpHkXj7XvK6x9XkP3VQ9QW8X2',
+    'jobseeker'
+);
+
+-- ================= SAMPLE JOB =================
+INSERT INTO jobs (title, description, location, salary, employer_id, status)
+VALUES (
+    'Junior PHP Developer',
+    'Looking for a PHP developer with basic knowledge',
+    'Dhaka',
+    '15000-25000',
+    2,
+    'approved'
+);
+
+
+
+
+
+| Role       | Email                                     | Password |
+| ---------- | ----------------------------------------- | -------- |
+| Admin      | [admin@gmail.com](mailto:admin@gmail.com) | 123456   |
+| Employer   | [hr@gmail.com](mailto:hr@gmail.com)       | 123456   |
+| Job Seeker | [user@gmail.com](mailto:user@gmail.com)   | 123456   |
